@@ -9,48 +9,63 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as MovieRouteRouteImport } from './routes/movie/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as MyNameIndexRouteImport } from './routes/my.name/index'
+import { Route as MovieIndexRouteImport } from './routes/movie/index'
 
+const MovieRouteRoute = MovieRouteRouteImport.update({
+  id: '/movie',
+  path: '/movie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MyNameIndexRoute = MyNameIndexRouteImport.update({
-  id: '/my/name/',
-  path: '/my/name/',
-  getParentRoute: () => rootRouteImport,
+const MovieIndexRoute = MovieIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MovieRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/my/name': typeof MyNameIndexRoute
+  '/movie': typeof MovieRouteRouteWithChildren
+  '/movie/': typeof MovieIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/my/name': typeof MyNameIndexRoute
+  '/movie': typeof MovieIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/my/name/': typeof MyNameIndexRoute
+  '/movie': typeof MovieRouteRouteWithChildren
+  '/movie/': typeof MovieIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/my/name'
+  fullPaths: '/' | '/movie' | '/movie/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/my/name'
-  id: '__root__' | '/' | '/my/name/'
+  to: '/' | '/movie'
+  id: '__root__' | '/' | '/movie' | '/movie/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  MyNameIndexRoute: typeof MyNameIndexRoute
+  MovieRouteRoute: typeof MovieRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/movie': {
+      id: '/movie'
+      path: '/movie'
+      fullPath: '/movie'
+      preLoaderRoute: typeof MovieRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -58,19 +73,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/my/name/': {
-      id: '/my/name/'
-      path: '/my/name'
-      fullPath: '/my/name'
-      preLoaderRoute: typeof MyNameIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/movie/': {
+      id: '/movie/'
+      path: '/'
+      fullPath: '/movie/'
+      preLoaderRoute: typeof MovieIndexRouteImport
+      parentRoute: typeof MovieRouteRoute
     }
   }
 }
 
+interface MovieRouteRouteChildren {
+  MovieIndexRoute: typeof MovieIndexRoute
+}
+
+const MovieRouteRouteChildren: MovieRouteRouteChildren = {
+  MovieIndexRoute: MovieIndexRoute,
+}
+
+const MovieRouteRouteWithChildren = MovieRouteRoute._addFileChildren(
+  MovieRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  MyNameIndexRoute: MyNameIndexRoute,
+  MovieRouteRoute: MovieRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
