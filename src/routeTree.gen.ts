@@ -9,10 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TvRouteRouteImport } from './routes/tv/route'
 import { Route as MovieRouteRouteImport } from './routes/movie/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TvIndexRouteImport } from './routes/tv/index'
 import { Route as MovieIndexRouteImport } from './routes/movie/index'
 
+const TvRouteRoute = TvRouteRouteImport.update({
+  id: '/tv',
+  path: '/tv',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MovieRouteRoute = MovieRouteRouteImport.update({
   id: '/movie',
   path: '/movie',
@@ -23,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TvIndexRoute = TvIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TvRouteRoute,
+} as any)
 const MovieIndexRoute = MovieIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -32,33 +44,46 @@ const MovieIndexRoute = MovieIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/movie': typeof MovieRouteRouteWithChildren
+  '/tv': typeof TvRouteRouteWithChildren
   '/movie/': typeof MovieIndexRoute
+  '/tv/': typeof TvIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/movie': typeof MovieIndexRoute
+  '/tv': typeof TvIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/movie': typeof MovieRouteRouteWithChildren
+  '/tv': typeof TvRouteRouteWithChildren
   '/movie/': typeof MovieIndexRoute
+  '/tv/': typeof TvIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/movie' | '/movie/'
+  fullPaths: '/' | '/movie' | '/tv' | '/movie/' | '/tv/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/movie'
-  id: '__root__' | '/' | '/movie' | '/movie/'
+  to: '/' | '/movie' | '/tv'
+  id: '__root__' | '/' | '/movie' | '/tv' | '/movie/' | '/tv/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MovieRouteRoute: typeof MovieRouteRouteWithChildren
+  TvRouteRoute: typeof TvRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/tv': {
+      id: '/tv'
+      path: '/tv'
+      fullPath: '/tv'
+      preLoaderRoute: typeof TvRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/movie': {
       id: '/movie'
       path: '/movie'
@@ -72,6 +97,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/tv/': {
+      id: '/tv/'
+      path: '/'
+      fullPath: '/tv/'
+      preLoaderRoute: typeof TvIndexRouteImport
+      parentRoute: typeof TvRouteRoute
     }
     '/movie/': {
       id: '/movie/'
@@ -95,9 +127,21 @@ const MovieRouteRouteWithChildren = MovieRouteRoute._addFileChildren(
   MovieRouteRouteChildren,
 )
 
+interface TvRouteRouteChildren {
+  TvIndexRoute: typeof TvIndexRoute
+}
+
+const TvRouteRouteChildren: TvRouteRouteChildren = {
+  TvIndexRoute: TvIndexRoute,
+}
+
+const TvRouteRouteWithChildren =
+  TvRouteRoute._addFileChildren(TvRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MovieRouteRoute: MovieRouteRouteWithChildren,
+  TvRouteRoute: TvRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -22,7 +22,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api/search/movie": {
+      "/api/search/": {
         target: `https://api.themoviedb.org/3`,
         changeOrigin: true,
         rewrite: (path) =>
